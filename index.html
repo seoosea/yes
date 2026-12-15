@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>투자유치 데모데이</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#e8f1fa);--sub:light-dark(#4a5d75,#9fb3c8);--sky:#4fb3e8;--skyd:light-dark(#2b8fc7,#1e6e9c);--or:#ff7a1a;--card:light-dark(#f2f8fd,#13243a);--line:light-dark(#d6e6f2,#24405e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Pretendard,sans-serif;line-height:1.1;margin:0}
+button,input{font:inherit}
+input{font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:700}
+.pri{background:var(--or);color:#fff}.pri:disabled{opacity:.4;cursor:default}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+label{display:block;font-weight:700;margin:16px 0 6px}
+.msg{min-height:1.5em;color:var(--or);font-weight:700;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--sky);color:#0b1726}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px}
+header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,Pretendard}
+.adm{font-size:14px;background:rgba(255,255,255,.55);padding:8px 14px;border-radius:999px}
+</style>
+<header><div class="wrap"><a href="#home">투자유치 데모데이</a><a class="adm" href="#admin">관리자</a></div></header>
+
+<style>
+#home{background:var(--sky);color:#0b1726;padding:40px 0 64px}
+#home h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+#home p{max-width:60ch;font-size:17px;margin:14px 0 30px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px}
+.big a{display:block;text-decoration:none;border-radius:22px;padding:28px;min-height:210px;position:relative;overflow:hidden}
+.big a h2{font-size:32px;margin-bottom:8px}
+.big .inv{background:#0b1726;color:#fff}.big .reg{background:#fff;color:#10223a}
+.big svg{position:absolute;right:-10px;bottom:-14px;width:150px;opacity:.9}
+.big a span{display:inline-block;margin-top:18px;font-weight:800;color:var(--or)}
+</style>
+<section id="home" data-view>
+ <div class="wrap">
+  <h1>좋은 아이디어에<br>투자하세요</h1>
+  <p>팀은 먼저 팀 번호로 등록하고, 투자자는 마음에 드는 팀 테이블 3곳을 골라 투자합니다.</p>
+  <div class="big">
+   <a class="inv" href="#invest"><h2>투자유치하기</h2><div>등록된 팀 중 3곳을 골라 투자</div><span>시작 →</span>
+    <svg viewBox="0 0 160 120"><circle cx="50" cy="80" r="34" fill="#ff7a1a"/><circle cx="88" cy="60" r="34" fill="#4fb3e8"/><circle cx="122" cy="84" r="30" fill="#fff" opacity=".85"/><text x="50" y="92" font-size="34" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="800">1</text><text x="88" y="72" font-size="34" text-anchor="middle" fill="#0b1726" font-family="Outfit" font-weight="800">2</text><text x="122" y="96" font-size="32" text-anchor="middle" fill="#0b1726" font-family="Outfit" font-weight="800">3</text></svg></a>
+   <a class="reg" href="#team"><h2>팀등록하기</h2><div>팀 번호로 들어가 팀이름·프로젝트 제목 입력</div><span>등록 →</span>
+    <svg viewBox="0 0 160 120"><rect x="30" y="40" width="110" height="70" rx="12" fill="#4fb3e8"/><rect x="48" y="22" width="74" height="34" rx="8" fill="#ff7a1a"/><text x="85" y="46" font-size="20" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="800">cu7</text></svg></a>
+  </div>
+ </div>
+</section>
+
+<style>
+.pane{padding:36px 0 60px}
+.pane h1{font-size:clamp(30px,5vw,44px);margin-bottom:8px}
+.pane .lead{color:var(--sub);margin:0 0 20px}
+.box{max-width:520px;background:var(--card);border-radius:20px;padding:24px}
+.pwshow{background:#0b1726;color:#fff;border-radius:18px;padding:22px;margin-top:16px}
+.pwshow b{display:block;font:800 44px/1.1 Outfit,sans-serif;color:var(--or);letter-spacing:.04em;margin:6px 0}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+</style>
+<section id="team" class="pane" data-view hidden>
+ <div class="wrap">
+  <h1>팀등록하기</h1>
+  <p class="lead">받은 팀 번호(예: cu7)를 넣고 시작하세요.</p>
+  <div class="box">
+   <form id="tStep1">
+    <label for="tNo">팀 번호</label>
+    <input id="tNo" autocomplete="off" placeholder="cu7" autocapitalize="off">
+    <div class="row"><button class="pri" type="submit">다음</button></div>
+   </form>
+   <form id="tLogin" hidden>
+    <p>이미 등록된 팀이에요. 발급받은 비밀번호로 들어가세요.</p>
+    <label for="tPw">비밀번호</label>
+    <input id="tPw" autocomplete="off">
+    <div class="row"><button class="pri" type="submit">로그인</button><button class="ghost" type="button" data-back>처음으로</button></div>
+   </form>
+   <form id="tForm" hidden>
+    <p id="tFormHead"></p>
+    <label for="tName">팀이름</label>
+    <input id="tName" maxlength="30">
+    <label for="tTitle">프로젝트 제목</label>
+    <input id="tTitle" maxlength="60">
+    <div class="row"><button class="pri" type="submit">저장</button><button class="ghost" type="button" data-back>처음으로</button></div>
+   </form>
+   <div id="tDone" hidden>
+    <div class="pwshow">우리 팀 비밀번호<b id="tPwOut"></b><span>꼭 적어 두세요. 정보를 고칠 때 필요해요.</span></div>
+    <div class="row"><button class="ghost" type="button" data-back>처음으로</button></div>
+   </div>
+   <div class="msg" id="tMsg"></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.investbar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--card);border-radius:20px;padding:18px 20px;margin-bottom:20px}
+.investbar>div{flex:1 1 220px}
+.investbar label{margin-top:0}
+.count{font:800 28px Outfit,sans-serif}
+.count i{font-style:normal;color:var(--or)}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:14px}
+.tb{position:relative;text-align:start;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:18px 18px 20px;min-height:140px;display:flex;flex-direction:column;gap:6px;font-weight:400}
+.tb .no{font:800 22px Outfit,sans-serif;color:var(--skyd)}
+.tb .nm{font-weight:800;font-size:18px}
+.tb .tt{color:var(--sub);font-size:15px}
+.tb[aria-pressed=true]{border-color:var(--or);background:color-mix(in srgb,var(--or) 12%,var(--bg))}
+.tb[aria-pressed=true]::after{content:"투자";position:absolute;top:14px;right:14px;background:var(--or);color:#fff;font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px}
+.tb:disabled{opacity:.35;cursor:default}
+.empty{color:var(--sub);padding:30px;background:var(--card);border-radius:18px}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:14px 0;margin-top:20px;border-top:2px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style>
+<section id="invest" class="pane" data-view hidden>
+ <div class="wrap">
+  <h1>투자유치하기</h1>
+  <p class="lead">가장 투자하고 싶은 팀 테이블 3곳을 고르세요.</p>
+  <div class="investbar">
+   <div><label for="iName">투자자 이름 (팀원이면 팀 번호)</label><input id="iName" maxlength="20" placeholder="예: 김민지 또는 cu7"></div>
+   <div class="count"><i id="iCnt">0</i> / 3 선택</div>
+  </div>
+  <div class="tables" id="iList"></div>
+  <div class="sticky"><button class="pri" id="iSend" disabled>3곳에 투자하기</button><span class="msg" id="iMsg" style="margin:0"></span></div>
+ </div>
+</section>
+
+<style>
+.gate{max-width:420px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 26px}
+.stats div{background:var(--sky);color:#0b1726;border-radius:16px;padding:14px 20px;flex:1 1 140px}
+.stats b{display:block;font:800 36px/1.1 Outfit,sans-serif}
+.res{display:grid;gap:12px;margin-bottom:34px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;background:var(--card);border-radius:16px;padding:14px 16px}
+.bar .who b{font-family:Outfit,sans-serif;color:var(--skyd);margin-inline-end:6px}
+.bar .sc{font:800 26px Outfit,sans-serif;text-align:end}
+.bar .sc small{font-size:14px;color:var(--sub);font-weight:600}
+.track{grid-column:1/-1;height:16px;background:var(--line);border-radius:999px;overflow:hidden;position:relative}
+.track span{display:block;height:100%;background:var(--sky);border-radius:999px;transition:width .5s}
+.bar.top .track span{background:var(--or)}
+.bar .meta{grid-column:1/-1;font-size:14px;color:var(--sub)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{font-size:14px;color:var(--sub)}
+.del{min-height:36px;padding:4px 12px;font-size:14px;background:transparent;border:2px solid var(--line);color:var(--ink)}
+.del.armed{background:#d93025;border-color:#d93025;color:#fff}
+.adm h2{font-size:26px;margin:30px 0 12px}
+details{background:var(--card);border-radius:16px;padding:14px 18px;margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+</style>
+<section id="admin" class="pane adm" data-view hidden>
+ <div class="wrap">
+  <h1>관리자</h1>
+  <form id="aGate" class="box gate">
+   <label for="aPin">관리자 비밀번호</label>
+   <input id="aPin" type="password" inputmode="numeric">
+   <div class="row"><button class="pri" type="submit">열기</button></div>
+   <div class="msg" id="aMsg"></div>
+  </form>
+  <div id="aBody" hidden>
+   <div class="stats"><div>등록 팀<b id="sTeams">0</b></div><div>참여 투자자<b id="sVoters">0</b></div><div>총 투자 수<b id="sVotes">0</b></div></div>
+   <h2>팀별 투자 결과 (4점 만점)</h2>
+   <p class="lead">가장 많이 받은 팀을 4점으로 두고, 나머지 팀은 받은 투자 수에 비례해 점수를 매깁니다.</p>
+   <div class="res" id="aRes"></div>
+   <h2>등록한 팀</h2>
+   <div class="scroll"><table class="stack"><thead><tr><th>팀 번호</th><th>팀이름</th><th>프로젝트 제목</th><th>비밀번호</th><th>투자</th><th></th></tr></thead><tbody id="aTeams"></tbody></table></div>
+   <details><summary>투자자별 기록 보기</summary><div class="scroll"><table class="stack"><thead><tr><th>투자자</th><th>고른 팀</th><th></th></tr></thead><tbody id="aVotes"></tbody></table></div></details>
+   <div class="row"><button class="del" id="aReset">투자 기록 전체 지우기</button></div>
+  </div>
+ </div>
+</section>
+
+<style>
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+.status{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:#0b1726;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:9}
+</style>
+<div class="status" id="status">데이터를 불러오는 중…</div>
+
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+/* ===== 여기만 바꾸세요 ===== */
+/* 1) 파이어베이스 콘솔 > 프로젝트 설정 > 내 앱 > 'SDK 설정 및 구성'의 firebaseConfig 값을 통째로 붙여넣기 */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA9IjH3OMq2DVgUiGO5TJDfvmCxG3yygdU",
+  authDomain: "seoosea-54989.firebaseapp.com",
+  projectId: "seoosea-54989",
+  storageBucket: "seoosea-54989.firebasestorage.app",
+  messagingSenderId: "828994604550",
+  appId: "1:828994604550:web:9bcd9031c77e424bc5fd87"
+};
+/* 2) 관리자 비밀번호 */
+const ADMIN_PIN = '1234';
+/* ========================== */
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const normNo=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
+const voterKey=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,'').replace(/[^\w가-힣-]/g,'_');
+let db=null,teams=[],votes=[],picks=new Set(),adminOpen=false,curTeam=null,armed=null;
+
+/* 화면 전환 */
+const views=['home','team','invest','admin'];
+function route(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'home';
+ document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.id!==v);window.scrollTo(0,0);if(v==='team')resetTeam();}
+addEventListener('hashchange',route);route();
+
+/* 데이터 연결 */
+const status=$('status');
+const timer=setTimeout(()=>{status.textContent='연결이 늦어요. 인터넷과 파이어베이스 설정을 확인해 주세요.'},10000);
+let gotT=false,gotV=false;
+function loaded(){if(gotT&&gotV){clearTimeout(timer);status.hidden=true}}
+(()=>{
+ if(!window.firebase||FIREBASE_CONFIG.apiKey==='여기에_붙여넣기'){clearTimeout(timer);status.textContent='파이어베이스 설정값(FIREBASE_CONFIG)을 먼저 넣어 주세요.';return}
+ firebase.initializeApp(FIREBASE_CONFIG);
+ db=firebase.firestore();
+ db.collection('teams').onSnapshot(s=>{teams=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));gotT=true;loaded();renderAll()},e=>{status.textContent='팀 목록을 못 불러왔어요.'});
+ db.collection('votes').onSnapshot(s=>{votes=s.docs.map(x=>({id:x.id,...x.data()}));gotV=true;loaded();renderAll()},e=>{status.textContent='투자 기록을 못 불러왔어요.'});
+})();
+function renderAll(){renderInvest();if(adminOpen)renderAdmin()}
+
+/* 팀 등록 */
+const tMsg=$('tMsg');
+function show(id){['tStep1','tLogin','tForm','tDone'].forEach(x=>$(x).hidden=x!==id);tMsg.textContent=''}
+function resetTeam(){curTeam=null;$('tNo').value='';$('tPw').value='';show('tStep1')}
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',resetTeam));
+$('tStep1').addEventListener('submit',e=>{e.preventDefault();
+ if(!db){tMsg.textContent='아직 연결 중이에요. 잠시 후 다시 눌러 주세요.';return}
+ const no=normNo($('tNo').value);if(!no){tMsg.textContent='팀 번호를 넣어 주세요. (영문·숫자)';return}
+ curTeam=no;const t=teams.find(x=>x.id===no);
+ if(t){show('tLogin');$('tPw').focus()}
+ else{$('tFormHead').textContent=no+' 팀을 새로 등록합니다.';$('tName').value='';$('tTitle').value='';show('tForm');$('tName').focus()}
+});
+$('tLogin').addEventListener('submit',e=>{e.preventDefault();
+ const t=teams.find(x=>x.id===curTeam);
+ if(!t||$('tPw').value.trim()!==t.pw){tMsg.textContent='비밀번호가 맞지 않아요.';return}
+ $('tFormHead').textContent=curTeam+' 팀 정보를 고칩니다.';$('tName').value=t.name||'';$('tTitle').value=t.title||'';show('tForm');
+});
+$('tForm').addEventListener('submit',async e=>{e.preventDefault();
+ const name=$('tName').value.trim(),title=$('tTitle').value.trim();
+ if(!name||!title){tMsg.textContent='팀이름과 프로젝트 제목을 모두 넣어 주세요.';return}
+ const old=teams.find(x=>x.id===curTeam);
+ const pw=old?.pw||curTeam+String(Math.floor(Math.random()*100)).padStart(2,'0');
+ try{await db.doc('teams/'+curTeam).set({name,title,pw,at:old?.at||Date.now()});
+  $('tPwOut').textContent=pw;show('tDone');
+ }catch(err){tMsg.textContent='저장하지 못했어요. 권한을 확인해 주세요.'}
+});
+
+/* 투자 */
+function renderInvest(){
+ const me=normNo($('iName').value);
+ for(const id of [...picks])if(!teams.some(t=>t.id===id))picks.delete(id);
+ if(!teams.length){$('iList').innerHTML='<div class="empty">아직 등록된 팀이 없어요.</div>'}
+ else $('iList').innerHTML=teams.map(t=>{const own=me&&me===t.id;const on=picks.has(t.id);
+  return `<button class="tb" data-id="${esc(t.id)}" aria-pressed="${on}" ${own||(!on&&picks.size>=3)?'disabled':''}><span class="no">${esc(t.id)}${own?' · 우리 팀':''}</span><span class="nm">${esc(t.name)}</span><span class="tt">${esc(t.title)}</span></button>`}).join('');
+ $('iCnt').textContent=picks.size;
+ $('iSend').disabled=picks.size!==3;
+}
+$('iList').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b||b.disabled)return;
+ const id=b.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);$('iMsg').textContent='';renderInvest();
+ const nb=[...$('iList').children].find(x=>x.dataset.id===id);nb&&nb.focus();});
+$('iName').addEventListener('input',()=>{const me=normNo($('iName').value);if(picks.has(me))picks.delete(me);renderInvest()});
+$('iSend').addEventListener('click',async()=>{
+ const name=$('iName').value.trim();if(!name){$('iMsg').textContent='투자자 이름을 넣어 주세요.';$('iName').focus();return}
+ if(!db||picks.size!==3)return;
+ const key=voterKey(name);const again=votes.some(v=>v.id===key);
+ try{await db.doc('votes/'+key).set({voter:name,picks:[...picks],at:Date.now()});
+  $('iMsg').textContent=again?'투자를 새로 고쳐 저장했어요!':'투자 완료! 감사합니다.';picks.clear();renderInvest();
+ }catch(err){$('iMsg').textContent='저장하지 못했어요. 권한을 확인해 주세요.'}
+});
+
+/* 관리자 */
+$('aGate').addEventListener('submit',e=>{e.preventDefault();
+ if($('aPin').value!==ADMIN_PIN){$('aMsg').textContent='비밀번호가 맞지 않아요.';return}
+ adminOpen=true;$('aGate').hidden=true;$('aBody').hidden=false;renderAdmin();});
+function tally(){const c={};teams.forEach(t=>c[t.id]=0);votes.forEach(v=>(v.picks||[]).forEach(p=>{if(p in c)c[p]++}));return c}
+function renderAdmin(){
+ const c=tally();const max=Math.max(0,...Object.values(c));
+ const total=Object.values(c).reduce((a,b)=>a+b,0);
+ $('sTeams').textContent=teams.length;$('sVoters').textContent=votes.length;$('sVotes').textContent=total;
+ const ranked=[...teams].sort((a,b)=>c[b.id]-c[a.id]||a.id.localeCompare(b.id,undefined,{numeric:true}));
+ $('aRes').innerHTML=ranked.length?ranked.map(t=>{const n=c[t.id];const sc=max?n/max*4:0;
+  return `<div class="bar ${max&&n===max?'top':''}"><div class="who"><b>${esc(t.id)}</b>${esc(t.name)}</div><div class="sc">${sc.toFixed(2)}<small> / 4</small></div><div class="track"><span style="width:${max?n/max*100:0}%"></span></div><div class="meta">${esc(t.title)} · 투자 ${n}건${votes.length?` (투자자의 ${Math.round(n/votes.length*100)}%)`:''}</div></div>`}).join(''):'<div class="empty">등록된 팀이 없어요.</div>';
+ $('aTeams').innerHTML=teams.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.name)}</td><td>${esc(t.title)}</td><td>${esc(t.pw)}</td><td>${c[t.id]}</td><td><button class="del${armed==='t:'+t.id?' armed':''}" data-del="t:${esc(t.id)}">${armed==='t:'+t.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
+ const nm=id=>teams.find(t=>t.id===id)?.id||id;
+ $('aVotes').innerHTML=votes.sort((a,b)=>(a.at||0)-(b.at||0)).map(v=>`<tr><td>${esc(v.voter)}</td><td>${(v.picks||[]).map(p=>esc(nm(p))).join(', ')}</td><td><button class="del${armed==='v:'+v.id?' armed':''}" data-del="v:${esc(v.id)}">${armed==='v:'+v.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
+ $('aReset').classList.toggle('armed',armed==='all');$('aReset').textContent=armed==='all'?'정말 전부 지울까요? 한 번 더 누르세요':'투자 기록 전체 지우기';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-del],#aReset');
+ if(!b){if(armed){armed=null;adminOpen&&renderAdmin()}return}
+ const key=b.id==='aReset'?'all':b.dataset.del;
+ if(armed!==key){armed=key;renderAdmin();return}
+ armed=null;
+ try{
+  if(key==='all'){for(const v of votes)await db.doc('votes/'+v.id).delete()}
+  else{const[k,id]=[key.slice(0,1),key.slice(2)];await db.doc((k==='t'?'teams/':'votes/')+id).delete()}
+ }catch(err){$('aMsg').textContent='삭제하지 못했어요.'}
+ renderAdmin();
+});
+}
+</script>
+</body>
+</html>
