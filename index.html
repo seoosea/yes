@@ -92,8 +92,10 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
     <div class="row"><button class="pri" type="submit">저장</button><button class="ghost" type="button" data-back>처음으로</button></div>
    </form>
    <div id="tDone" hidden>
-    <div class="pwshow">우리 팀 비밀번호<b id="tPwOut"></b><span>꼭 적어 두세요. 정보를 고칠 때 필요해요.</span></div>
-    <div class="row"><button class="ghost" type="button" data-back>처음으로</button></div>
+    <div class="pwshow">우리 팀 비밀번호<b id="tPwOut"></b><span>꼭 적어 두세요. 투자할 때와 정보를 고칠 때 필요해요.</span></div>
+    <p style="margin:16px 0 0;font-weight:700">팀 등록이 끝났어요! 이제 다른 팀에 투자할까요?</p>
+    <div class="row"><button class="pri" type="button" id="tInvestNow">지금 투자하기</button><button class="ghost" type="button" id="tInvestLater">나중에 투자하기</button></div>
+    <p id="tLaterTip" hidden style="margin:14px 0 0;color:var(--sub)">다시 등록할 필요 없어요. 나중에 첫 화면에서 <b>투자유치하기</b>를 누르고 팀 번호와 비밀번호로 로그인하면 돼요.<br><a href="#home" style="color:var(--or);font-weight:700">처음 화면으로 →</a></p>
    </div>
    <div class="msg" id="tMsg"></div>
   </div>
@@ -259,7 +261,7 @@ $('tForm').addEventListener('submit',async e=>{e.preventDefault();
  const old=teams.find(x=>x.id===curTeam);
  const pw=old?.pw||curTeam+String(Math.floor(Math.random()*100)).padStart(2,'0');
  try{await db.doc('teams/'+curTeam).set({name,title,pw,at:old?.at||Date.now()});
-  $('tPwOut').textContent=pw;show('tDone');
+  $('tPwOut').textContent=pw;$('tLaterTip').hidden=true;show('tDone');
  }catch(err){tMsg.textContent='저장하지 못했어요. 권한을 확인해 주세요.'}
 });
 
@@ -298,6 +300,15 @@ $('iSend').addEventListener('click',async()=>{
  try{await db.doc('votes/'+me).set({voter:me,picks:[...picks],at:Date.now()});
   $('iMsg').textContent=again?'투자를 새로 고쳐 저장했어요!':'투자 완료! 감사합니다.';
  }catch(err){$('iMsg').textContent='저장하지 못했어요. 다시 눌러 주세요.'}
+});
+
+$('tInvestNow').addEventListener('click',()=>{
+ me=curTeam;try{sessionStorage.setItem('investTeam',me)}catch(e){}
+ picks.clear();const prev=votes.find(v=>v.id===me);if(prev)(prev.picks||[]).forEach(p=>picks.add(p));
+ $('iMsg').textContent='';location.hash='#invest';renderInvest();
+});
+$('tInvestLater').addEventListener('click',()=>{
+ $('tLaterTip').hidden=false;
 });
 
 /* 관리자 */
