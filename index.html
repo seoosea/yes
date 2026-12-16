@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>투자유치 데모데이</title>
+<title>투자 받기 데모데이</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;800&display=swap">
 <style>
@@ -32,7 +32,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1
 header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,Pretendard}
 .adm{font-size:14px;background:rgba(255,255,255,.55);padding:8px 14px;border-radius:999px}
 </style>
-<header><div class="wrap"><a href="#home">투자유치 데모데이</a><a class="adm" href="#admin">관리자</a></div></header>
+<header><div class="wrap"><a href="#home">투자 받기 데모데이</a><a class="adm" href="#admin">관리자</a></div></header>
 
 <style>
 #home{background:var(--sky);color:#0b1726;padding:40px 0 64px}
@@ -50,7 +50,7 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
   <h1>좋은 아이디어에<br>투자하세요</h1>
   <p>먼저 팀 번호로 팀을 등록하고, 같은 팀 번호와 비밀번호로 들어가 다른 팀 테이블 3곳에 투자합니다.</p>
   <div class="big">
-   <a class="inv" href="#invest"><h2>투자유치하기</h2><div>우리 팀으로 로그인해서 다른 팀 3곳에 투자</div><span>시작 →</span>
+   <a class="inv" href="#invest"><h2>투자 받기</h2><div>우리 팀으로 로그인해서 다른 팀 3곳에 투자</div><span>시작 →</span>
     <svg viewBox="0 0 160 120"><circle cx="50" cy="80" r="34" fill="#ff7a1a"/><circle cx="88" cy="60" r="34" fill="#4fb3e8"/><circle cx="122" cy="84" r="30" fill="#fff" opacity=".85"/><text x="50" y="92" font-size="34" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="800">1</text><text x="88" y="72" font-size="34" text-anchor="middle" fill="#0b1726" font-family="Outfit" font-weight="800">2</text><text x="122" y="96" font-size="32" text-anchor="middle" fill="#0b1726" font-family="Outfit" font-weight="800">3</text></svg></a>
    <a class="reg" href="#team"><h2>팀등록하기</h2><div>팀 번호로 들어가 팀이름·프로젝트 제목 입력</div><span>등록 →</span>
     <svg viewBox="0 0 160 120"><rect x="30" y="40" width="110" height="70" rx="12" fill="#4fb3e8"/><rect x="48" y="22" width="74" height="34" rx="8" fill="#ff7a1a"/><text x="85" y="46" font-size="20" text-anchor="middle" fill="#fff" font-family="Outfit" font-weight="800">cu7</text></svg></a>
@@ -95,7 +95,7 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
     <div class="pwshow">우리 팀 비밀번호<b id="tPwOut"></b><span>꼭 적어 두세요. 투자할 때와 정보를 고칠 때 필요해요.</span></div>
     <p style="margin:16px 0 0;font-weight:700">팀 등록이 끝났어요! 이제 다른 팀에 투자할까요?</p>
     <div class="row"><button class="pri" type="button" id="tInvestNow">지금 투자하기</button><button class="ghost" type="button" id="tInvestLater">나중에 투자하기</button></div>
-    <p id="tLaterTip" hidden style="margin:14px 0 0;color:var(--sub)">다시 등록할 필요 없어요. 나중에 첫 화면에서 <b>투자유치하기</b>를 누르고 팀 번호와 비밀번호로 로그인하면 돼요.<br><a href="#home" style="color:var(--or);font-weight:700">처음 화면으로 →</a></p>
+    <p id="tLaterTip" hidden style="margin:14px 0 0;color:var(--sub)">다시 등록할 필요 없어요. 나중에 첫 화면에서 <b>투자 받기</b>를 누르고 팀 번호와 비밀번호로 로그인하면 돼요.<br><a href="#home" style="color:var(--or);font-weight:700">처음 화면으로 →</a></p>
    </div>
    <div class="msg" id="tMsg"></div>
   </div>
@@ -121,7 +121,7 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
 </style>
 <section id="invest" class="pane" data-view hidden>
  <div class="wrap">
-  <h1>투자유치하기</h1>
+  <h1>투자 받기</h1>
   <form id="iLogin" class="box">
    <p style="margin:0">우리 팀으로 로그인하면 다른 팀 테이블이 나와요.</p>
    <label for="iNo">팀 번호</label><select id="iNo"></select>
@@ -269,7 +269,7 @@ $('tStep1').addEventListener('submit',e=>{e.preventDefault();
 });
 $('tLogin').addEventListener('submit',e=>{e.preventDefault();
  const t=teams.find(x=>x.id===curTeam);
- if(!t||$('tPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){tMsg.textContent='비밀번호가 맞지 않아요.';return}
+ if(!t||$('tPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){tMsg.textContent='비밀번호가 맞지 않아요. 잊었으면 선생님께 물어보세요!';return}
  $('tFormHead').textContent=up(curTeam)+' 팀 정보를 고칩니다.';$('tName').value=t.name||'';$('tTitle').value=t.title||'';show('tForm');
 });
 $('tForm').addEventListener('submit',async e=>{e.preventDefault();
@@ -301,7 +301,7 @@ function renderInvest(){
 $('iLogin').addEventListener('submit',e=>{e.preventDefault();
  const no=normNo($('iNo').value),t=teams.find(x=>x.id===no);
  if(!t){$('iLMsg').textContent=no?'아직 등록하지 않은 팀이에요. 먼저 팀등록을 해 주세요.':'팀 번호를 골라 주세요.';return}
- if($('iPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){$('iLMsg').textContent='비밀번호가 맞지 않아요.';return}
+ if($('iPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){$('iLMsg').textContent='비밀번호가 맞지 않아요. 잊었으면 선생님께 물어보세요!';return}
  me=no;try{sessionStorage.setItem('investTeam',no)}catch(e){}
  $('iLMsg').textContent='';$('iPw').value='';picks.clear();
  const prev=votes.find(v=>v.id===me);if(prev)(prev.picks||[]).forEach(p=>picks.add(p));
