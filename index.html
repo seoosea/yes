@@ -13,8 +13,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Outfit,Pretendard,sans-serif;line-height:1.1;margin:0}
 button,input{font:inherit}
-input{font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-input:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select{font-size:16px;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 button{min-height:44px;border:0;border-radius:12px;padding:10px 18px;cursor:pointer;font-weight:700}
 .pri{background:var(--or);color:#fff}.pri:disabled{opacity:.4;cursor:default}
 .ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
@@ -70,11 +70,11 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
 <section id="team" class="pane" data-view hidden>
  <div class="wrap">
   <h1>팀등록하기</h1>
-  <p class="lead">받은 팀 번호(예: cu7)를 넣고 시작하세요.</p>
+  <p class="lead">우리 팀 번호(예: CU7)를 고르고 시작하세요.</p>
   <div class="box">
    <form id="tStep1">
     <label for="tNo">팀 번호</label>
-    <input id="tNo" autocomplete="off" placeholder="cu7" autocapitalize="off">
+    <select id="tNo"></select>
     <div class="row"><button class="pri" type="submit">다음</button></div>
    </form>
    <form id="tLogin" hidden>
@@ -124,7 +124,7 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
   <h1>투자유치하기</h1>
   <form id="iLogin" class="box">
    <p style="margin:0">우리 팀으로 로그인하면 다른 팀 테이블이 나와요.</p>
-   <label for="iNo">팀 번호</label><input id="iNo" autocomplete="off" autocapitalize="off" placeholder="cu7">
+   <label for="iNo">팀 번호</label><select id="iNo"></select>
    <label for="iPw">비밀번호</label><input id="iPw" autocomplete="off">
    <div class="row"><button class="pri" type="submit">로그인</button></div>
    <div class="msg" id="iLMsg"></div>
@@ -206,7 +206,9 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "828994604550",
   appId: "1:828994604550:web:9bcd9031c77e424bc5fd87"
 };
-/* 2) 관리자 비밀번호 */
+/* 2) 쓸 수 있는 팀 번호 (이 번호만 등록·투자 가능) */
+const TEAM_LIST = ['CU1','CU2','CU3','CU4','CU5','CU6','CU7','CG1','CG2','CG3','CG4','CG5','CG6'];
+/* 3) 관리자 비밀번호 */
 const ADMIN_PIN = '1234';
 /* ========================== */
 </script>
@@ -214,6 +216,7 @@ const ADMIN_PIN = '1234';
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ALLOWED=TEAM_LIST.map(x=>x.toLowerCase());const up=id=>String(id).toUpperCase();
 const normNo=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
 let db=null,teams=[],votes=[],picks=new Set(),adminOpen=false,curTeam=null,armed=null,me=null;
 try{me=sessionStorage.getItem('investTeam')}catch(e){}
@@ -233,10 +236,24 @@ function loaded(){if(gotT&&gotV){clearTimeout(timer);status.hidden=true}}
  if(!window.firebase||FIREBASE_CONFIG.apiKey==='여기에_붙여넣기'){clearTimeout(timer);status.textContent='파이어베이스 설정값(FIREBASE_CONFIG)을 먼저 넣어 주세요.';return}
  firebase.initializeApp(FIREBASE_CONFIG);
  db=firebase.firestore();
- db.collection('teams').onSnapshot(s=>{teams=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.id.localeCompare(b.id,undefined,{numeric:true}));gotT=true;loaded();renderAll()},e=>{status.textContent='팀 목록을 못 불러왔어요.'});
+ db.collection('teams').onSnapshot(s=>{teams=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>ALLOWED.indexOf(a.id)-ALLOWED.indexOf(b.id));gotT=true;loaded();renderAll()},e=>{status.textContent='팀 목록을 못 불러왔어요.'});
  db.collection('votes').onSnapshot(s=>{votes=s.docs.map(x=>({id:x.id,...x.data()}));gotV=true;loaded();renderAll()},e=>{status.textContent='투자 기록을 못 불러왔어요.'});
 })();
-function renderAll(){renderInvest();if(adminOpen)renderAdmin()}
+function renderAll(){fillSelects();renderInvest();if(adminOpen)renderAdmin()}
+
+/* 팀 번호 고르기 목록 */
+function fillSelects(){
+ const reg=new Set(teams.map(t=>t.id));
+ for(const [id,mode] of [['tNo','reg'],['iNo','inv']]){
+  const sel=$(id),keep=sel.value;
+  sel.innerHTML='<option value="">팀 번호를 고르세요</option>'+ALLOWED.map(n=>{
+   const done=reg.has(n);
+   const label=up(n)+(mode==='reg'?(done?' (등록됨)':''):(done?'':' (아직 등록 안 함)'));
+   return `<option value="${n}" ${mode==='inv'&&!done?'disabled':''}>${label}</option>`}).join('');
+  sel.value=keep;
+ }
+}
+fillSelects();
 
 /* 팀 등록 */
 const tMsg=$('tMsg');
@@ -245,15 +262,15 @@ function resetTeam(){curTeam=null;$('tNo').value='';$('tPw').value='';show('tSte
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',resetTeam));
 $('tStep1').addEventListener('submit',e=>{e.preventDefault();
  if(!db){tMsg.textContent='아직 연결 중이에요. 잠시 후 다시 눌러 주세요.';return}
- const no=normNo($('tNo').value);if(!no){tMsg.textContent='팀 번호를 넣어 주세요. (영문·숫자)';return}
+ const no=normNo($('tNo').value);if(!no||!ALLOWED.includes(no)){tMsg.textContent='팀 번호를 골라 주세요.';return}
  curTeam=no;const t=teams.find(x=>x.id===no);
  if(t){show('tLogin');$('tPw').focus()}
- else{$('tFormHead').textContent=no+' 팀을 새로 등록합니다.';$('tName').value='';$('tTitle').value='';show('tForm');$('tName').focus()}
+ else{$('tFormHead').textContent=up(no)+' 팀을 새로 등록합니다.';$('tName').value='';$('tTitle').value='';show('tForm');$('tName').focus()}
 });
 $('tLogin').addEventListener('submit',e=>{e.preventDefault();
  const t=teams.find(x=>x.id===curTeam);
- if(!t||$('tPw').value.trim()!==t.pw){tMsg.textContent='비밀번호가 맞지 않아요.';return}
- $('tFormHead').textContent=curTeam+' 팀 정보를 고칩니다.';$('tName').value=t.name||'';$('tTitle').value=t.title||'';show('tForm');
+ if(!t||$('tPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){tMsg.textContent='비밀번호가 맞지 않아요.';return}
+ $('tFormHead').textContent=up(curTeam)+' 팀 정보를 고칩니다.';$('tName').value=t.name||'';$('tTitle').value=t.title||'';show('tForm');
 });
 $('tForm').addEventListener('submit',async e=>{e.preventDefault();
  const name=$('tName').value.trim(),title=$('tTitle').value.trim();
@@ -270,21 +287,21 @@ function renderInvest(){
  const mine=me&&teams.find(t=>t.id===me);
  $('iLogin').hidden=!!mine;$('iArea').hidden=!mine;
  if(!mine)return;
- $('iWho').textContent=mine.id+' · '+mine.name+' 팀으로 투자 중';
+ $('iWho').textContent=up(mine.id)+' · '+mine.name+' 팀으로 투자 중';
  const prev=votes.find(v=>v.id===me);
- $('iPrev').textContent=prev?'이미 투자한 팀: '+(prev.picks||[]).join(', ')+' (다시 고르면 바뀌어요)':'아직 투자하지 않았어요.';
+ $('iPrev').textContent=prev?'이미 투자한 팀: '+(prev.picks||[]).map(up).join(', ')+' (다시 고르면 바뀌어요)':'아직 투자하지 않았어요.';
  const others=teams.filter(t=>t.id!==me);
  for(const id of [...picks])if(!others.some(t=>t.id===id))picks.delete(id);
  if(!others.length){$('iList').innerHTML='<div class="empty">아직 다른 팀이 등록하지 않았어요.</div>'}
  else $('iList').innerHTML=others.map(t=>{const on=picks.has(t.id);
-  return `<button class="tb" data-id="${esc(t.id)}" aria-pressed="${on}" ${!on&&picks.size>=3?'disabled':''}><span class="no">${esc(t.id)}</span><span class="nm">${esc(t.name)}</span><span class="tt">${esc(t.title)}</span></button>`}).join('');
+  return `<button class="tb" data-id="${esc(t.id)}" aria-pressed="${on}" ${!on&&picks.size>=3?'disabled':''}><span class="no">${esc(up(t.id))}</span><span class="nm">${esc(t.name)}</span><span class="tt">${esc(t.title)}</span></button>`}).join('');
  $('iCnt').textContent=picks.size;
  $('iSend').disabled=picks.size!==3;
 }
 $('iLogin').addEventListener('submit',e=>{e.preventDefault();
  const no=normNo($('iNo').value),t=teams.find(x=>x.id===no);
- if(!t){$('iLMsg').textContent='등록되지 않은 팀 번호예요. 먼저 팀등록을 해 주세요.';return}
- if($('iPw').value.trim()!==t.pw){$('iLMsg').textContent='비밀번호가 맞지 않아요.';return}
+ if(!t){$('iLMsg').textContent=no?'아직 등록하지 않은 팀이에요. 먼저 팀등록을 해 주세요.':'팀 번호를 골라 주세요.';return}
+ if($('iPw').value.trim().toLowerCase()!==String(t.pw).toLowerCase()){$('iLMsg').textContent='비밀번호가 맞지 않아요.';return}
  me=no;try{sessionStorage.setItem('investTeam',no)}catch(e){}
  $('iLMsg').textContent='';$('iPw').value='';picks.clear();
  const prev=votes.find(v=>v.id===me);if(prev)(prev.picks||[]).forEach(p=>picks.add(p));
@@ -322,10 +339,10 @@ function renderAdmin(){
  $('sTeams').textContent=teams.length;$('sVoters').textContent=votes.length;$('sVotes').textContent=total;
  const ranked=[...teams].sort((a,b)=>c[b.id]-c[a.id]||a.id.localeCompare(b.id,undefined,{numeric:true}));
  $('aRes').innerHTML=ranked.length?ranked.map(t=>{const n=c[t.id];const sc=max?n/max*4:0;
-  return `<div class="bar ${max&&n===max?'top':''}"><div class="who"><b>${esc(t.id)}</b>${esc(t.name)}</div><div class="sc">${sc.toFixed(2)}<small> / 4</small></div><div class="track"><span style="width:${max?n/max*100:0}%"></span></div><div class="meta">${esc(t.title)} · 투자 ${n}건${votes.length?` (투자한 팀의 ${Math.round(n/votes.length*100)}%)`:''}</div></div>`}).join(''):'<div class="empty">등록된 팀이 없어요.</div>';
- $('aTeams').innerHTML=teams.map(t=>`<tr><td>${esc(t.id)}</td><td>${esc(t.name)}</td><td>${esc(t.title)}</td><td>${esc(t.pw)}</td><td>${c[t.id]}</td><td><button class="del${armed==='t:'+t.id?' armed':''}" data-del="t:${esc(t.id)}">${armed==='t:'+t.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
- const nm=id=>teams.find(t=>t.id===id)?.id||id;
- $('aVotes').innerHTML=votes.sort((a,b)=>(a.at||0)-(b.at||0)).map(v=>`<tr><td>${esc(v.voter)}</td><td>${(v.picks||[]).map(p=>esc(nm(p))).join(', ')}</td><td><button class="del${armed==='v:'+v.id?' armed':''}" data-del="v:${esc(v.id)}">${armed==='v:'+v.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
+  return `<div class="bar ${max&&n===max?'top':''}"><div class="who"><b>${esc(up(t.id))}</b>${esc(t.name)}</div><div class="sc">${sc.toFixed(2)}<small> / 4</small></div><div class="track"><span style="width:${max?n/max*100:0}%"></span></div><div class="meta">${esc(t.title)} · 투자 ${n}건${votes.length?` (투자한 팀의 ${Math.round(n/votes.length*100)}%)`:''}</div></div>`}).join(''):'<div class="empty">등록된 팀이 없어요.</div>';
+ $('aTeams').innerHTML=teams.map(t=>`<tr><td>${esc(up(t.id))}</td><td>${esc(t.name)}</td><td>${esc(t.title)}</td><td>${esc(t.pw)}</td><td>${c[t.id]}</td><td><button class="del${armed==='t:'+t.id?' armed':''}" data-del="t:${esc(t.id)}">${armed==='t:'+t.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
+ const nm=id=>up(id);
+ $('aVotes').innerHTML=votes.sort((a,b)=>(a.at||0)-(b.at||0)).map(v=>`<tr><td>${esc(up(v.voter))}</td><td>${(v.picks||[]).map(p=>esc(nm(p))).join(', ')}</td><td><button class="del${armed==='v:'+v.id?' armed':''}" data-del="v:${esc(v.id)}">${armed==='v:'+v.id?'정말 삭제':'삭제'}</button></td></tr>`).join('');
  $('aReset').classList.toggle('armed',armed==='all');$('aReset').textContent=armed==='all'?'정말 전부 지울까요? 한 번 더 누르세요':'투자 기록 전체 지우기';
 }
 document.addEventListener('click',async e=>{
