@@ -93,7 +93,7 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
    </form>
    <div id="tDone" hidden>
     <div class="pwshow">우리 팀 비밀번호<b id="tPwOut"></b><span>꼭 적어 두세요. 투자할 때와 정보를 고칠 때 필요해요.</span></div>
-    <p style="margin:16px 0 0;font-weight:700">팀 등록이 끝났어요! 이제 다른 팀에 투자할까요?</p>
+    <p id="tDoneMsg" style="margin:16px 0 0;font-weight:700">팀 등록이 끝났어요! 이제 다른 팀에 투자할까요?</p>
     <div class="row"><button class="pri" type="button" id="tInvestNow">지금 투자하기</button><button class="ghost" type="button" id="tInvestLater">나중에 투자하기</button></div>
     <p id="tLaterTip" hidden style="margin:14px 0 0;color:var(--sub)">다시 등록할 필요 없어요. 나중에 첫 화면에서 <b>투자하기</b>를 누르고 팀 번호와 비밀번호로 로그인하면 돼요.<br><a href="#home" style="color:var(--or);font-weight:700">처음 화면으로 →</a></p>
    </div>
@@ -122,6 +122,10 @@ header a{color:#0b1726;font-weight:800;text-decoration:none;font-family:Outfit,P
 <section id="invest" class="pane" data-view hidden>
  <div class="wrap">
   <h1>투자하기</h1>
+  <div id="iClosed" class="box" hidden style="background:#10223a;color:#fff">
+   <p id="iClosedT" style="margin:0;font:800 26px/1.3 Outfit,Pretendard,sans-serif"></p>
+   <p id="iClosedD" style="margin:10px 0 0"></p>
+  </div>
   <form id="iLogin" class="box">
    <p style="margin:0">우리 팀으로 로그인하면 다른 팀 테이블이 나와요.</p>
    <label for="iNo">팀 번호</label><select id="iNo"></select>
@@ -169,11 +173,16 @@ summary{cursor:pointer;font-weight:700}
   <h1>관리자</h1>
   <form id="aGate" class="box gate">
    <label for="aPin">관리자 비밀번호</label>
-   <input id="aPin" type="password" inputmode="numeric">
+   <input id="aPin" type="password" autocomplete="off" autocapitalize="off">
    <div class="row"><button class="pri" type="submit">열기</button></div>
    <div class="msg" id="aMsg"></div>
   </form>
   <div id="aBody" hidden>
+   <div class="row" style="align-items:center;margin:0 0 18px">
+    <b id="aState" style="font-size:18px"></b>
+    <button class="pri" id="aStart" type="button"></button>
+    <button class="pri" id="aStop" type="button"></button>
+   </div>
    <div class="stats"><div>등록 팀<b id="sTeams">0</b></div><div>투자한 팀<b id="sVoters">0</b></div><div>총 투자 수<b id="sVotes">0</b></div></div>
    <h2>팀별 받은 투자 (4점 만점)</h2>
    <p class="lead">가장 많이 받은 팀을 4점으로 두고, 나머지 팀은 받은 투자 수에 비례해 점수를 매깁니다.</p>
@@ -209,7 +218,7 @@ const FIREBASE_CONFIG = {
 /* 2) 쓸 수 있는 팀 번호 (이 번호만 등록·투자 가능) */
 const TEAM_LIST = ['CU1','CU2','CU3','CU4','CU5','CU6','CU7','CG1','CG2','CG3','CG4','CG5','CG6'];
 /* 3) 관리자 비밀번호 */
-const ADMIN_PIN = '1234';
+const ADMIN_PIN = 'ps_admin';
 /* ========================== */
 </script>
 <script>
@@ -218,7 +227,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ALLOWED=TEAM_LIST.map(x=>x.toLowerCase());const up=id=>String(id).toUpperCase();
 const normNo=s=>String(s||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');
-let db=null,teams=[],votes=[],picks=new Set(),adminOpen=false,curTeam=null,armed=null,me=null;
+let db=null,teams=[],votes=[],picks=new Set(),adminOpen=false,curTeam=null,armed=null,me=null,phase='ready',phaseArmed=null;
 try{me=sessionStorage.getItem('investTeam')}catch(e){}
 
 /* 화면 전환 */
@@ -237,6 +246,7 @@ function loaded(){if(gotT&&gotV){clearTimeout(timer);status.hidden=true}}
  firebase.initializeApp(FIREBASE_CONFIG);
  db=firebase.firestore();
  db.collection('teams').onSnapshot(s=>{teams=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>ALLOWED.indexOf(a.id)-ALLOWED.indexOf(b.id));gotT=true;loaded();renderAll()},e=>{status.textContent='팀 목록을 못 불러왔어요.'});
+ db.doc('settings/state').onSnapshot(s=>{const p=s.exists&&s.data().phase;phase=(p==='open'||p==='closed')?p:'ready';renderAll()},e=>{});
  db.collection('votes').onSnapshot(s=>{votes=s.docs.map(x=>({id:x.id,...x.data()}));gotV=true;loaded();renderAll()},e=>{status.textContent='투자 기록을 못 불러왔어요.'});
 })();
 function renderAll(){fillSelects();renderInvest();if(adminOpen)renderAdmin()}
@@ -284,6 +294,13 @@ $('tForm').addEventListener('submit',async e=>{e.preventDefault();
 
 /* 투자 (팀으로 로그인) */
 function renderInvest(){
+ const shut=phase!=='open';
+ $('iClosed').hidden=!shut;
+ $('iClosedT').textContent=phase==='closed'?'투자가 끝났어요':'아직 투자 시간이 아니에요';
+ $('iClosedD').textContent=phase==='closed'?'더 이상 투자할 수 없어요. 결과는 선생님 화면에서 함께 봐요!':'발표가 모두 끝나면 선생님이 투자를 시작해요. 그때 다시 들어와 주세요!';
+ $('tInvestNow').hidden=shut;
+ $('tDoneMsg').textContent=shut?'팀 등록이 끝났어요! 투자는 선생님이 시작하면 할 수 있어요.':'팀 등록이 끝났어요! 이제 다른 팀에 투자할까요?';
+ if(shut){$('iLogin').hidden=true;$('iArea').hidden=true;return}
  const mine=me&&teams.find(t=>t.id===me);
  $('iLogin').hidden=!!mine;$('iArea').hidden=!mine;
  if(!mine)return;
@@ -312,11 +329,12 @@ $('iList').addEventListener('click',e=>{const b=e.target.closest('.tb');if(!b||b
  const id=b.dataset.id;picks.has(id)?picks.delete(id):picks.add(id);$('iMsg').textContent='';renderInvest();
  const nb=[...$('iList').children].find(x=>x.dataset.id===id);nb&&nb.focus();});
 $('iSend').addEventListener('click',async()=>{
+ if(phase!=='open'){$('iMsg').textContent='지금은 투자할 수 없어요.';return}
  if(!db||!me||picks.size!==3)return;
  const again=votes.some(v=>v.id===me);
  try{await db.doc('votes/'+me).set({voter:me,picks:[...picks],at:Date.now()});
   $('iMsg').textContent=again?'투자를 새로 고쳐 저장했어요!':'투자 완료! 감사합니다.';
- }catch(err){$('iMsg').textContent='저장하지 못했어요. 다시 눌러 주세요.'}
+ }catch(err){$('iMsg').textContent=phase!=='open'?'지금은 투자할 수 없어요.':'저장하지 못했어요. 다시 눌러 주세요.'}
 });
 
 $('tInvestNow').addEventListener('click',()=>{
@@ -328,6 +346,16 @@ $('tInvestLater').addEventListener('click',()=>{
  $('tLaterTip').hidden=false;
 });
 
+/* 관리자: 투자 종료/다시 열기 */
+async function setPhase(key,to){
+ if(phaseArmed!==key){phaseArmed=key;renderAdmin();return}
+ phaseArmed=null;
+ try{await db.doc('settings/state').set({phase:to,at:Date.now()})}catch(err){$('aMsg').textContent='바꾸지 못했어요.'}
+ renderAdmin();
+}
+$('aStart').addEventListener('click',()=>setPhase('start','open'));
+$('aStop').addEventListener('click',()=>setPhase('stop','closed'));
+
 /* 관리자 */
 $('aGate').addEventListener('submit',e=>{e.preventDefault();
  if($('aPin').value!==ADMIN_PIN){$('aMsg').textContent='비밀번호가 맞지 않아요.';return}
@@ -336,6 +364,12 @@ function tally(){const c={};teams.forEach(t=>c[t.id]=0);votes.forEach(v=>(v.pick
 function renderAdmin(){
  const c=tally();const max=Math.max(0,...Object.values(c));
  const total=Object.values(c).reduce((a,b)=>a+b,0);
+ $('aState').textContent={ready:'지금: 투자 시작 전',open:'지금: 투자 진행 중',closed:'지금: 투자 종료됨'}[phase];
+ $('aStart').hidden=phase==='open';$('aStop').hidden=phase!=='open';
+ $('aStart').textContent=phaseArmed==='start'?'정말 시작할까요? 한 번 더 누르세요':(phase==='closed'?'투자 다시 시작':'투자 시작');
+ $('aStart').style.background=phaseArmed==='start'?'#1e8e3e':'#2b8fc7';
+ $('aStop').textContent=phaseArmed==='stop'?'정말 종료할까요? 한 번 더 누르세요':'투자 종료';
+ $('aStop').style.background=phaseArmed==='stop'?'#d93025':'';
  $('sTeams').textContent=teams.length;$('sVoters').textContent=votes.length;$('sVotes').textContent=total;
  const ranked=[...teams].sort((a,b)=>c[b.id]-c[a.id]||a.id.localeCompare(b.id,undefined,{numeric:true}));
  $('aRes').innerHTML=ranked.length?ranked.map(t=>{const n=c[t.id];const sc=max?n/max*4:0;
@@ -347,7 +381,7 @@ function renderAdmin(){
 }
 document.addEventListener('click',async e=>{
  const b=e.target.closest('[data-del],#aReset');
- if(!b){if(armed){armed=null;adminOpen&&renderAdmin()}return}
+ if(!b){if(phaseArmed&&!e.target.closest('#aStart,#aStop')){phaseArmed=null;adminOpen&&renderAdmin()}if(armed){armed=null;adminOpen&&renderAdmin()}return}
  const key=b.id==='aReset'?'all':b.dataset.del;
  if(armed!==key){armed=key;renderAdmin();return}
  armed=null;
